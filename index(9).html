@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yafic App Builder</title>
+<meta name="claude:search" content="Yafic App Builder adalah alat menyiapkan proyek aplikasi: impor ZIP atau folder, deteksi framework, atur orientasi layar, maintenance dan update, lalu unduh paket source yang sudah dikonfigurasi. Tampilannya bersih dan minimalis.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef0f4;--sf:#fff;--ink:#0f1a2e;--mut:#5d677b;--line:#dde1e9;--gold:#8a6a2f;--btn:#0f1a2e;--on:#f3dfb0;--sh:0 18px 40px -24px #0f1a2e55;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080d18;--sf:#111a2b;--ink:#eef0f6;--mut:#99a3b8;--line:#25304a;--gold:#d9bd80;--btn:#d9bd80;--on:#14110a;--sh:0 18px 40px -20px #000a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080d18;--sf:#111a2b;--ink:#eef0f6;--mut:#99a3b8;--line:#25304a;--gold:#d9bd80;--btn:#d9bd80;--on:#14110a;--sh:0 18px 40px -20px #000a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:600px;margin:auto;padding:24px 18px 110px}
+.brand{font:400 30px/1.2 Marcellus,Georgia,serif;letter-spacing:.02em;margin-bottom:18px}
+header,.row{display:flex;gap:10px;align-items:center}
+header select{flex:1;min-width:0;font-weight:700}
+h1{font:400 26px/1.25 Marcellus,Georgia,serif;margin:0 0 6px}
+p{color:var(--mut);margin:0 0 16px}
+#view{background:var(--sf);border:1px solid var(--line);border-radius:22px;padding:24px 20px;margin-top:18px;box-shadow:var(--sh)}
+nav{position:fixed;left:12px;right:12px;bottom:0;margin:0 auto calc(12px + env(safe-area-inset-bottom,0px));max-width:576px;display:flex;background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:var(--sh);z-index:9}
+nav button{flex:auto;min-width:0;background:none;border:0;padding:11px 0;font-size:11px;font-weight:500;color:var(--mut)}
+nav button[aria-current]{background:var(--btn);color:var(--on);font-weight:700}
+label{display:block;margin:18px 0;font-size:13px;font-weight:700}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+label input:not([type=checkbox]),label select,label textarea{display:block;width:100%;margin-top:7px;font-size:15px;font-weight:500;background:var(--bg)}
+input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+input[type=file]::file-selector-button{font:inherit;border:0;border-radius:8px;padding:6px 12px;margin-right:10px;background:var(--btn);color:var(--on)}
+button{cursor:pointer;font-weight:700}
+.main{width:100%;background:var(--btn);color:var(--on);border-color:var(--btn);padding:15px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:12px;max-height:260px}
+.stage{height:320px;display:grid;place-items:center}
+.phone{width:144px;height:292px;border:5px solid var(--gold);border-radius:30px;background:#0f1a2e;color:#eef0f6;display:grid;place-content:center;justify-items:center;gap:10px;padding:10px;text-align:center;transition:.35s;overflow:hidden;box-shadow:var(--sh)}
+.phone.land{width:292px;height:144px}
+.phone img{width:52px;height:52px;border-radius:14px}
+a{color:var(--gold);font-weight:700}
+#msg{min-height:24px;color:var(--gold);font-weight:700;margin-top:14px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">Yafic</div>
+<header><select id="pick" aria-label="Proyek"></select><button id="add">Proyek baru</button></header>
+<nav id="nav"></nav>
+<section id="view"></section>
+<div id="msg" role="status"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({id:Date.now().toString(36),name:'Aplikasi Baru',icon:'',pkg:'com.yafic.app',ver:'1.0.0',fw:'Belum terdeteksi',target:'Android APK',orient:'auto',theme:'Sistem',status:'Draf',mOn:false,mMsg:'Sedang dalam pemeliharaan.',uVer:'',uUrl:'',uForce:false});
+let db=[],cur=0,tab='Pengaturan',rot=false,files={};
+try{db=JSON.parse(localStorage.yafic)||[]}catch(e){}
+if(!db.length)db=[blank()];
+const P=()=>db[cur],say=t=>$('#msg').textContent=t;
+const save=()=>{try{localStorage.yafic=JSON.stringify(db);say('Tersimpan')}catch(e){say('Gagal menyimpan di perangkat ini')}};
+const field=(k,l,t='text')=>`<label>${l}<input data-k="${k}" type="${t}" value="${esc(P()[k])}"></label>`;
+const sel=(k,l,o)=>`<label>${l}<select data-k="${k}">${o.map(x=>{const[v,n]=[].concat(x);return`<option value="${esc(v)}"${P()[k]===v?' selected':''}>${esc(n||v)}</option>`}).join('')}</select></label>`;
+const check=(k,l)=>`<label><input type="checkbox" data-k="${k}"${P()[k]?' checked':''}> ${l}</label>`;
+const FW=['Belum terdeteksi','HTML/CSS/JS','React','Vue','Angular','Next.js','Node.js','Flutter','Android Native','Electron','WebView'];
+function detect(f){
+ const names=Object.keys(f),find=r=>names.filter(n=>r.test(n)).sort((a,b)=>a.length-b.length)[0];
+ let deps={},pj=find(/(^|\/)package\.json$/);
+ if(pj)try{const j=JSON.parse(f[pj].text);deps={...j.dependencies,...j.devDependencies}}catch(e){}
+ const grad=names.some(n=>/build\.gradle(\.kts)?$/.test(n)&&/com\.android|android\s*\{/.test(f[n].text||''));
+ if(find(/(^|\/)pubspec\.yaml$/))return['Flutter','pubspec.yaml'];
+ if(deps.electron)return['Electron','dependency electron'];
+ if(deps.next)return['Next.js','dependency next'];
+ if(deps['@angular/core'])return['Angular','dependency @angular/core'];
+ if(deps.vue)return['Vue','dependency vue'];
+ if(deps.react)return['React','dependency react'];
+ if(grad)return names.some(n=>/\.(kt|java)$/.test(n)&&/WebView/.test(f[n].text||''))?['WebView','Gradle + pemakaian WebView']:['Android Native','Gradle Android'];
+ if(pj)return['Node.js','package.json'];
+ if(find(/\.html?$/))return['HTML/CSS/JS',find(/(^|\/)index\.html?$/)||find(/\.html?$/)];
+ return['Belum terdeteksi','struktur tidak dikenali'];
+}
+const TXT=/\.(json|ya?ml|xml|gradle|kts|kt|java|html?|js|ts)$/i;
+async function load(list){
+ files={};
+ for(const[n,get]of list){if(/(^|\/)(node_modules|\.git|build|__MACOSX)\//.test(n))continue;const data=await get();files[n]={data};if(TXT.test(n))files[n].text=new TextDecoder().decode(data)}
+ const[fw,why]=detect(files);P().fw=fw;save();render();say(`${Object.keys(files).length} file dibaca. Terdeteksi: ${fw} (${why}).`);
+}
+const andOr=()=>({portrait:'portrait',landscape:'landscape',auto:'fullUser'})[P().orient];
+const xml=s=>esc(s).replace(/&#39;/g,"\\'");
+const config=()=>{const{id,icon,...c}=P();return JSON.stringify(c,null,2)};
+function patch(){
+ const p=P(),out={},log=[];
+ for(const n in files){
+  let t=files[n].text,o=t;
+  if(/(^|\/)src\/main\/AndroidManifest\.xml$/.test(n))t=t.replace(/<activity\b(?!-)[^>]*?(?=\/?>)/g,a=>a.replace(/\s+android:screenOrientation="[^"]*"/,'')+` android:screenOrientation="${andOr()}"`);
+  else if(/(^|\/)app\/build\.gradle(\.kts)?$/.test(n))t=t.replace(/(applicationId\s*=?\s*)["'][^"']*["']/,(m,a)=>`${a}"${p.pkg}"`).replace(/(versionName\s*=?\s*)["'][^"']*["']/,(m,a)=>`${a}"${p.ver}"`);
+  else if(/res\/values\/strings\.xml$/.test(n))t=t.replace(/(<string name="app_name"[^>]*>)[^<]*/,(m,a)=>a+xml(p.name));
+  if(t!==o){out[n]=t;log.push(n)}else out[n]=files[n].data;
+ }
+ out['yafic.config.json']=config();
+ if(p.icon)out['yafic-icon.png']=Uint8Array.from(atob(p.icon.split(',')[1]),c=>c.charCodeAt(0));
+ return{out,log};
+}
+const manifest=()=>P().orient==='auto'?'any':P().orient;
+function guide(){
+ const p=P(),o=p.orient;
+ if(['Android Native','WebView','Flutter'].includes(p.fw))return`<!-- AndroidManifest.xml, pada <activity> -->\nandroid:screenOrientation="${andOr()}"`;
+ if(p.fw==='Electron')return'Electron di desktop tidak bisa mengunci rotasi layar.\nAtur ukuran BrowserWindow sesuai orientasi.';
+ return`// manifest.webmanifest (berlaku pada PWA terpasang)\n"orientation": "${manifest()}"\n\n// Jika dibungkus sebagai APK WebView:\nandroid:screenOrientation="${andOr()}"`;
+}
+function yml(p){
+ const clean=s=>String(s).replace(/["'$`\\{}]/g,'').trim()||'Aplikasi';
+ const run=[
+  "mkdir www && echo '<p>Memuat...</p>' > www/index.html",
+  "npm init -y",
+  "npm i @capacitor/core@7 @capacitor/android@7",
+  "npm i -D @capacitor/cli@7",
+  `node -e "const e=process.env;require('fs').writeFileSync('capacitor.config.json',JSON.stringify({appId:e.APP_ID,appName:e.APP_NAME,webDir:'www',server:{url:e.APP_URL}}))"`,
+  "npx cap add android",
+  `sed -i "s/<activity/<activity android:screenOrientation=\\"$ORIENT\\"/" android/app/src/main/AndroidManifest.xml`,
+  String.raw`sed -i "s/versionName \"[^\"]*\"/versionName \"$APP_VER\"/; s/versionCode [0-9]*/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle; if [ "$ICON" = 1 ]; then r=android/app/src/main/res; rm -rf $r/mipmap-anydpi-v26; for m in $r/mipmap-*; do cp "$PIC" $m/ic_launcher.png; cp "$PIC" $m/ic_launcher_round.png; done; fi`,
+  "cd android && ./gradlew assembleDebug"].join(' && ');
+ return JSON.stringify({name:'Build APK',on:['push','workflow_dispatch'],jobs:{apk:{'runs-on':'ubuntu-latest',env:{APP_NAME:clean(p.name),APP_ID:p.pkg,APP_URL:new URL(p.link).href.replace(/\$/g,'%24'),ORIENT:andOr(),APP_VER:p.ver,ICON:p.icon?'1':'0',PIC:'icon.png'},steps:[
+  {uses:'actions/checkout@v4'},
+  {uses:'actions/setup-node@v4',with:{'node-version':22}},
+  {uses:'actions/setup-java@v4',with:{distribution:'temurin','java-version':21}},
+  {run},
+  {uses:'actions/upload-artifact@v4',with:{name:'aplikasi-apk',path:'android/app/build/outputs/apk/debug/app-debug.apk'}}]}}},null,1);
+}
+const tok=()=>{try{return localStorage.yaficTok||''}catch(e){return''}};
+const SH=String.raw`dir(){ f=$(find src -name "$1" -not -path '*/node_modules/*' | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-); test -n "$f" || { echo "$1 tidak ditemukan"; exit 1; }; dirname "$f"; }
+turn(){ sed -i "/screenOrientation/!s/<activity\b/<activity android:screenOrientation=\"$ORIENT\"/" "$1"; }
+mkdir src && unzip -q source.zip -d src
+case "$FW" in
+ Flutter) d=$(dir pubspec.yaml); cd "$d"; test -d android || flutter create --platforms=android .; turn android/app/src/main/AndroidManifest.xml; flutter build apk --debug ;;
+ "Android Native"|WebView) d=$(dir 'settings.gradle*'); cd "$d"; if test -f gradlew; then bash gradlew assembleDebug; else gradle assembleDebug; fi ;;
+ *) if [ "$FW" = "HTML/CSS/JS" ]; then web=$(dir index.html); else d=$(dir package.json); (cd "$d" && npm install && npm run build); i=$(cd "$d" && find dist build out -name index.html 2>/dev/null | head -1); test -n "$i" || { echo "Hasil build web tidak ditemukan"; exit 1; }; web="$d/$(dirname "$i")"; fi
+  mkdir -p app/www && cp -r "$web"/. app/www/ && cd app && npm init -y && npm i @capacitor/core@7 @capacitor/android@7 && npm i -D @capacitor/cli@7
+  node -e "const e=process.env;require('fs').writeFileSync('capacitor.config.json',JSON.stringify({appId:e.APP_ID,appName:e.APP_NAME,webDir:'www'}))"
+  npx cap add android; turn android/app/src/main/AndroidManifest.xml
+  sed -i "s/versionName \"[^\"]*\"/versionName \"$APP_VER\"/; s/versionCode [0-9]*/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle; if [ "$ICON" = 1 ]; then r=android/app/src/main/res; rm -rf $r/mipmap-anydpi-v26; for m in $r/mipmap-*; do cp "$PIC" $m/ic_launcher.png; cp "$PIC" $m/ic_launcher_round.png; done; fi
+  cd android; ./gradlew assembleDebug ;;
+esac`;
+function ymlZip(p){
+ return JSON.stringify({name:'Build APK',on:['workflow_dispatch','push'],jobs:{apk:{'runs-on':'ubuntu-latest',env:{FW:p.fw,APP_NAME:p.name.replace(/["'$`\\{}]/g,'')||'Aplikasi',APP_ID:p.pkg,ORIENT:andOr(),APP_VER:p.ver,ICON:p.icon?'1':'0',PIC:'../src/yafic-icon.png'},steps:[
+  {uses:'actions/checkout@v4'},
+  {uses:'actions/setup-node@v4',with:{'node-version':22}},
+  {uses:'actions/setup-java@v4',with:{distribution:'temurin','java-version':21}},
+  ...(p.fw==='Flutter'?[{uses:'subosito/flutter-action@v2',with:{channel:'stable'}}]:[]),
+  {run:SH},
+  {uses:'actions/upload-artifact@v4',with:{name:'aplikasi-apk',path:'**/*.apk','if-no-files-found':'error'}}]}}});
+}
+async function buat(t,code,show,wait=15000,file){
+ const api=async(path,method='GET',body)=>{
+  const r=await fetch('https://api.github.com'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(r.status===404&&method==='GET')return null;
+  if(!r.ok)throw Error(r.status===401?'token salah atau kedaluwarsa':'GitHub menolak (kode '+r.status+'). Cek izin token: repo dan workflow');
+  return r.json();
+ };
+ show('Mengirim ke GitHub...');
+ const me=(await api('/user')).login,repo=`/repos/${me}/yafic-hasil`;
+ if(!await api(repo))await api('/user/repos','POST',{name:'yafic-hasil',private:true,auto_init:true});
+ if(file){const u=repo+'/contents/'+file[0],z=await api(u);await api(u,'PUT',{message:'File [skip ci]',sha:z?.sha,content:file[1]})}
+ const path=repo+'/contents/.github/workflows/apk.yml',old=await api(path);
+ const text=JSON.stringify({'run-name':'APK '+Date.now(),...JSON.parse(code)});
+ const{commit}=await api(path,'PUT',{message:'Build APK',sha:old?.sha,content:btoa(unescape(encodeURIComponent(text)))});
+ for(let i=0;i<60;i++){
+  show('Sedang membuat APK. Tunggu beberapa menit dan jangan tutup menu ini.');
+  await new Promise(r=>setTimeout(r,wait));
+  const run=(await api(`${repo}/actions/runs?head_sha=${commit.sha}`))?.workflow_runs[0];
+  if(run?.status==='completed')return show(run.conclusion==='success'?`APK jadi. <a href="${esc(run.html_url)}" target="_blank">Unduh di sini</a> (bagian Artifacts).`:`Build gagal. <a href="${esc(run.html_url)}" target="_blank">Lihat errornya</a>.`);
+ }
+ show(`Belum selesai. <a href="https://github.com/${esc(me)}/yafic-hasil/actions" target="_blank">Cek di GitHub</a>.`);
+}
+function render(){
+ const p=P();
+ $('#pick').innerHTML=db.map((x,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(x.name)}</option>`).join('');
+ $('#nav').innerHTML=['Pengaturan','Link','Sumber','Orientasi','Rilis','Build'].map(t=>`<button${t===tab?' aria-current="page"':''}>${t}</button>`).join('');
+ let h='';
+ if(tab==='Pengaturan')h=`<h1>Pengaturan</h1><p>Berlaku hanya untuk proyek ini.</p>${field('name','Nama aplikasi')}<label>Ikon aplikasi<input id="icon" type="file" accept="image/*"></label>${field('pkg','Package ID')}${field('ver','Versi')}${sel('fw','Framework',FW)}${sel('target','Target build',['Android APK','Android AAB','Web/PWA','Desktop'])}${sel('theme','Tema',['Sistem','Terang','Gelap'])}${sel('status','Status aplikasi',['Draf','Aktif','Maintenance','Diarsipkan'])}`;
+ if(tab==='Link')h=`<h1>Link ke APK</h1><p>Isi dari atas ke bawah, lalu ketuk Buat APK.</p>${field('name','Nama aplikasi')}<label>Ikon (foto)<input id="icon" type="file" accept="image/*"></label>${p.icon?`<img src="${esc(p.icon)}" alt="Ikon terpilih" width="64" height="64">`:''}${field('ver','Versi')}${field('pkg','Package ID')}${sel('orient','Orientasi',[['portrait','Portrait saja'],['landscape','Landscape saja'],['auto','Otomatis']])}${field('link','Alamat website (https://)','url')}<label>Token GitHub (diisi sekali)<input id="tok" type="password" value="${esc(tok())}"></label><p><a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=Yafic" target="_blank">Buat token</a></p><button class="main" id="mk">Buat APK</button><p id="st"></p>`;
+ if(tab==='Sumber')h=`<h1>Impor proyek</h1><p>File diproses di perangkat Anda. Impor ulang setelah halaman dimuat ulang.</p><label>ZIP source code<input id="zip" type="file" accept=".zip"></label><label>Atau folder proyek (desktop)<input id="dir" type="file" webkitdirectory multiple></label><p>${Object.keys(files).length?`${Object.keys(files).length} file siap. Framework: ${esc(p.fw)}.`:'Belum ada file.'}</p>`;
+ if(tab==='Orientasi'){const land=p.orient==='landscape'||(p.orient==='auto'&&rot);h=`<h1>Orientasi layar</h1>${sel('orient','Mode',[['portrait','Portrait saja'],['landscape','Landscape saja'],['auto','Otomatis (keduanya)']])}<div class="stage"><div class="phone${land?' land':''}">${p.icon?`<img src="${esc(p.icon)}" alt="">`:''}<b>${esc(p.name)}</b></div></div><button id="rot">Putar perangkat</button><p>${p.orient==='auto'?'Layar mengikuti rotasi.':'Rotasi terkunci.'} Pratinjau ini simulasi.</p>`}
+ if(tab==='Rilis')h=`<h1>Maintenance dan update</h1><p>Disimpan ke yafic.config.json. Kode aplikasi Anda harus membaca file ini agar berlaku.</p>${check('mOn','Aktifkan mode maintenance')}${field('mMsg','Pesan maintenance')}${field('uVer','Versi terbaru')}${field('uUrl','Tautan unduhan update','url')}${check('uForce','Wajib update')}`;
+ if(tab==='Build')h=`<h1>Build</h1><p>Impor ZIP di menu Sumber, isi token di menu Link, lalu ketuk Buat APK. APK dibuat oleh GitHub.</p><pre>${esc(guide())}</pre><button class="main" id="mk2">Buat APK</button><p id="st"></p><button id="go">Unduh paket source</button><pre id="log" hidden></pre>`;
+ $('#view').innerHTML=h;
+}
+$('#nav').onclick=e=>{if(e.target.tagName==='BUTTON'){tab=e.target.textContent;say('');render()}};
+$('#pick').onchange=e=>{cur=+e.target.value;files={};rot=false;say('');render()};
+$('#add').onclick=()=>{db.push(blank());cur=db.length-1;files={};tab='Pengaturan';save();render()};
+$('#view').onchange=async e=>{
+ const t=e.target;
+ try{
+ if(t.id==='zip'){const z=await JSZip.loadAsync(t.files[0]);await load(Object.values(z.files).filter(f=>!f.dir).map(f=>[f.name,()=>f.async('uint8array')]))}
+ else if(t.id==='dir')await load([...t.files].map(f=>[f.webkitRelativePath,async()=>new Uint8Array(await f.arrayBuffer())]));
+ else if(t.id==='icon'){const b=await createImageBitmap(t.files[0]),c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(b,0,0,512,512);P().icon=c.toDataURL('image/png');save();render()}
+ else if(t.id==='tok'){localStorage.yaficTok=t.value.trim()}
+ else if(t.dataset.k){const k=t.dataset.k,v=t.type==='checkbox'?t.checked:t.value.trim();
+  if(k==='pkg'&&!/^[a-z]\w*(\.[a-z]\w*)+$/i.test(v)){t.value=P().pkg;return say('Package ID tidak valid. Contoh: com.nama.aplikasi')}
+  if(k==='ver'&&!/^[\w.+-]+$/.test(v)){t.value=P().ver;return say('Versi hanya boleh huruf, angka, titik, + dan -')}
+  P()[k]=v;save();if(k==='orient'||k==='name')render()}
+ }catch(x){say('File gagal dibaca. Pastikan ZIP atau gambar tidak rusak.')}
+};
+let dl=null;
+const C=window.Capacitor;
+if(C?.isNativePlatform?.())dl={save:async({filename,data})=>{
+ const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(data)});
+ const{uri}=await C.Plugins.Filesystem.writeFile({path:filename,data:b64,directory:'CACHE'});
+ await C.Plugins.Share.share({url:uri});
+}};
+else window.claude?.use?.('downloads').then(d=>dl=d);
+$('#view').onclick=async e=>{
+ if(e.target.id==='rot'){if(P().orient==='auto'){rot=!rot;render()}else say('Rotasi terkunci pada mode ini.')}
+ if(e.target.id==='mk'){
+  const t=$('#tok').value.trim(),btn=e.target;
+  if(!/^https:\/\/[^\s.]+\.\S+$/i.test(P().link||''))return say('Isi alamat yang diawali https://');
+  if(!t)return say('Isi token GitHub dulu.');
+  try{localStorage.yaficTok=t}catch(x){}
+  btn.disabled=true;say('');
+  try{await buat(t,yml(P()),m=>{const el=$('#st');if(el)el.innerHTML=m},15000,P().icon?['icon.png',P().icon.split(',')[1]]:null)}catch(x){say('Gagal: '+x.message)}
+  btn.disabled=false;
+ }
+ if(e.target.id==='mk2'){
+  const btn=e.target,p=P();
+  if(!Object.keys(files).length)return say('Impor ZIP proyek dulu di menu Sumber.');
+  if(!tok())return say('Isi token GitHub dulu di menu Link.');
+  if(['Node.js','Electron','Belum terdeteksi'].includes(p.fw)||Object.keys(files).some(n=>/package\.json$/.test(n)&&/"react-native"/.test(files[n].text)))return say('Jenis proyek ini belum bisa dijadikan APK.');
+  btn.disabled=true;say('');
+  try{
+   const z=new JSZip(),{out}=patch();for(const n in out)z.file(n,out[n]);
+   const data=await z.generateAsync({type:'base64',compression:'DEFLATE'});
+   if(data.length>33e6)throw Error('proyek terlalu besar (maksimal sekitar 25 MB)');
+   await buat(tok(),ymlZip(p),m=>{const el=$('#st');if(el)el.innerHTML=m},15000,['source.zip',data]);
+  }catch(x){say('Gagal: '+x.message)}
+  btn.disabled=false;
+ }
+ if(e.target.id!=='go')return;
+ if(!Object.keys(files).length)return say('Impor source proyek dulu di tab Sumber.');
+ try{
+  const{out,log}=patch(),z=new JSZip(),p=P();
+  const notes=log.length?'Diubah:\n'+log.join('\n'):'Tidak ada file Android yang diubah. Konfigurasi hanya ditulis ke yafic.config.json; orientasi belum diterapkan ke aplikasi.';
+  out['YAFIC-LAPORAN.txt']=notes+'\n\nStatus: BELUM DIKOMPILASI. Ikon disertakan sebagai yafic-icon.png, pasang lewat Android Studio (Image Asset).';
+  for(const n in out)z.file(n,out[n]);
+  const data=await z.generateAsync({type:'blob'}),l=$('#log');l.hidden=false;l.textContent=out['YAFIC-LAPORAN.txt'];
+  if(!dl)return say('Unduhan tidak tersedia di tampilan ini.');
+  await dl.save({filename:(p.name.replace(/[^\w-]+/g,'-')||'proyek')+'-yafic.zip',data});say('Paket source disimpan. Ini belum berupa aplikasi jadi.');
+ }catch(x){say('Unduhan dibatalkan atau gagal.')}
+};
+render();
+</script>
+</body>
+</html>
