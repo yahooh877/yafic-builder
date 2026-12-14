@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Yafic App Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f9;--sf:#fff;--sf2:#f0f2f7;--ink:#0d1224;--mut:#667089;--line:#e2e5ee;--ac:#4f46e5;--ac2:#7c3aed;--on:#fff;--ok:#0f9d6b;--warn:#c27803;--err:#d6336c;--sh:0 14px 36px -22px #0d122466;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#080b16;--sf:#111628;--sf2:#171d33;--ink:#eceffa;--mut:#98a2bd;--line:#242c47;--ac:#818cf8;--ac2:#a78bfa;--on:#0b1020;--ok:#34d399;--warn:#fbbf24;--err:#fb7185;--sh:0 14px 36px -20px #000b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#080b16;--sf:#111628;--sf2:#171d33;--ink:#eceffa;--mut:#98a2bd;--line:#242c47;--ac:#818cf8;--ac2:#a78bfa;--on:#0b1020;--ok:#34d399;--warn:#fbbf24;--err:#fb7185;--sh:0 14px 36px -20px #000b;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+h3{font-size:14px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 14px;color:var(--mut)}
+.shell{display:flex;min-height:100dvh}
+aside{display:none}
+main{flex:1;min-width:0;max-width:860px;margin:0 auto;padding:22px 16px calc(104px + env(safe-area-inset-bottom,0));width:100%}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;cursor:pointer;background:none;border:0;padding:0}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.sp{flex:1}
+nav.bar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0));max-width:560px;margin:auto;display:flex;background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--sh);z-index:20}
+nav.bar button,aside button.nv{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border:0;background:none;color:var(--mut);font-size:10.5px;font-weight:600;border-radius:14px;cursor:pointer;transition:.2s}
+nav.bar button[aria-current],aside button.nv[aria-current]{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(min-width:860px){aside{display:flex;flex-direction:column;gap:6px;width:230px;padding:24px 14px;border-right:1px solid var(--line);position:sticky;top:0;height:100dvh}
+aside button.nv{flex-direction:row;gap:12px;justify-content:flex-start;padding:12px 14px;font-size:14px}
+nav.bar{display:none}main{padding-bottom:40px}}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh);margin-bottom:14px;animation:in .3s both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.tile{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:18px 16px;text-align:left;cursor:pointer;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;transition:.2s;min-height:128px}
+.tile:active{transform:scale(.98)}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center}
+.tile b{font-size:15px}.tile span{font-size:12.5px;color:var(--mut);line-height:1.4}
+.stats{display:flex;gap:10px;margin:0 0 14px}
+.stat{flex:1;background:var(--sf2);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:20px}.stat span{font-size:11.5px;color:var(--mut)}
+label{display:block;margin:0 0 14px;font-size:12.5px;font-weight:700;color:var(--mut)}
+label>input:not([type=checkbox]),label>select,label>textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sf2);font-size:15px;font-weight:500;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+label.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);flex:none;margin:1px 0 0}
+input[type=file]{padding:10px!important}
+input[type=file]::file-selector-button{border:0;border-radius:8px;padding:7px 12px;margin-right:10px;background:var(--ac);color:var(--on);font-weight:700}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;border:1px solid var(--line);background:var(--sf);font-weight:700;cursor:pointer;transition:.2s;font-size:14.5px}
+.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;color:#fff}
+.btn.dng{color:var(--err)}
+.btn.blk{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:not(:disabled):active{transform:scale(.98)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--sf2);color:var(--mut)}
+.pill.ok{background:#0f9d6b22;color:var(--ok)}.pill.warn{background:#c2780322;color:var(--warn)}.pill.run{background:#4f46e522;color:var(--ac)}.pill.err{background:#d6336c22;color:var(--err)}
+.proj{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:var(--sh)}
+.ava{width:48px;height:48px;border-radius:14px;background:var(--sf2);display:grid;place-items:center;overflow:hidden;font-weight:800;color:var(--ac);flex:none}
+.ava img{width:100%;height:100%;object-fit:cover}
+.proj .m{flex:1;min-width:0}.proj .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.proj .m small{color:var(--mut)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--sf);font-weight:700;font-size:13px;color:var(--mut);cursor:pointer}
+.seg button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:14px}
+.opt{padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--sf);cursor:pointer;text-align:left;font-weight:700}
+.opt small{display:block;font-weight:500;color:var(--mut);margin-top:2px}
+.opt[aria-current]{border-color:var(--ac);background:var(--sf2)}
+.note{font-size:13px;color:var(--mut);background:var(--sf2);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.note.w{color:var(--warn);background:#c2780318}.note.e{color:var(--err);background:#d6336c18}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--sf)}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+details .d{margin-top:10px;font-size:13px;color:var(--mut);word-break:break-word}
+.lock{text-align:center;padding:34px 12px}
+.ring{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:5px solid var(--sf2);border-top-color:var(--ac);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{list-style:none;margin:18px auto 0;padding:0;max-width:340px;text-align:left}
+.steps li{padding:7px 0 7px 28px;position:relative;color:var(--mut);font-size:14px}
+.steps li::before{content:"";position:absolute;left:4px;top:12px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.steps li.d{color:var(--ink)}.steps li.d::before{background:var(--ok);border-color:var(--ok)}
+.steps li.n{color:var(--ink);font-weight:700}.steps li.n::before{border-color:var(--ac);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #4f46e533}}
+.stage{height:230px;display:grid;place-items:center}
+.phone{width:112px;height:216px;border:5px solid var(--ink);border-radius:26px;background:linear-gradient(160deg,#1c2347,#0b1020);color:#eef0f8;display:grid;place-content:center;justify-items:center;gap:8px;padding:8px;text-align:center;transition:.35s;overflow:hidden;font-size:12px}
+.phone.land{width:216px;height:112px}
+.phone img{width:42px;height:42px;border-radius:11px}
+pre{background:var(--sf2);border-radius:12px;padding:12px;overflow:auto;font-size:12px;max-height:220px;margin:0 0 12px}
+a{color:var(--ac);font-weight:700}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0));transform:translate(-50%,-120%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:99;max-width:92vw;transition:.3s;box-shadow:var(--sh)}
+#toast.on{transform:translate(-50%,0)}#toast.err{background:var(--err);color:#fff}
+.modal{position:fixed;inset:0;z-index:60;background:#0b1020;color:#eef0f8;display:grid;place-items:center;padding:28px;text-align:center;animation:in .25s}
+.modal button{margin-top:22px}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.hr{height:1px;background:var(--line);margin:16px 0;border:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside id="side"></aside>
+<main>
+<div class="top"><button class="logo" data-a="go" data-p="home" aria-label="Dashboard"><i>Y</i>Yafic Builder</button><span class="sp"></span><button class="btn" id="fs" data-a="full" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Layar penuh</button></div>
+<div id="app"></div>
+</main>
+</div>
+<nav class="bar" id="bar"></nav>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(()=>{
+'use strict';
+/* ====== util ====== */
+const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),now=()=>Date.now();
+const fmt=t=>new Date(t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+const mb=n=>(n/1048576).toFixed(n>1048576*10?0:1)+' MB';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const nums=v=>String(v||'0').split(/[^0-9]+/).filter(Boolean).map(Number);
+const cmp=(a,b)=>{a=nums(a);b=nums(b);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1}return 0};
+const IC={home:'M4 11l8-7 8 7v9H4z',plus:'M12 5v14M5 12h14',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',back:'M15 5l-7 7 7 7',dl:'M12 4v11M7 10l5 5 5-5M5 20h14',link:'M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',file:'M7 3h7l5 5v13H7zM14 3v5h5',zip:'M6 3h9l4 4v14H6zM11 5v2M11 9v2M11 13v2',up:'M12 16V5M7 10l5-5 5 5M5 20h14',check:'M5 12l5 5 9-10'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
+let tt;const say=(m,err)=>{const t=$('#toast');t.textContent=m;t.className='on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',err?5000:2600)};
+const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+
+/* ====== penyimpanan ====== */
+const idb=(()=>{let d;const open=()=>d||(d=new Promise((ok,no)=>{const r=indexedDB.open('yafic',1);r.onupgradeneeded=()=>r.result.createObjectStore('src');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const tx=async(m,f)=>{const db=await open();return new Promise((ok,no)=>{const t=db.transaction('src',m),q=f(t.objectStore('src'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
+return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+let D=null;try{D=JSON.parse(localStorage.yafic2)}catch(e){}
+if(!D||!Array.isArray(D.projects))D={projects:[],history:[],settings:{}};
+D.settings={repo:'yafic-hasil',vis:'private',cool:20,theme:'auto',autoFull:false,me:'',...D.settings};
+const newP=o=>({id:uid(),name:'Aplikasi Baru',icon:'',pkg:'com.yafic.app',ver:'1.0.0',orient:'auto',src:{type:'none',url:'',fw:'HTML/CSS/JS',count:0,size:0,main:'',at:0},mOn:false,mMsg:'Aplikasi sedang dalam pemeliharaan.',mReason:'',mLog:[],uForce:false,uUrl:'',versions:[],build:null,dirty:true,rev:1,cool:0,created:now(),updated:now(),...o});
+if(!localStorage.yafic2){try{const o=JSON.parse(localStorage.yafic);if(Array.isArray(o))o.forEach(x=>D.projects.push(newP({name:x.name||'Aplikasi',icon:x.icon||'',pkg:x.pkg||'com.yafic.app',ver:x.ver||'1.0.0',orient:x.orient||'auto',mOn:!!x.mOn,mMsg:x.mMsg||'Aplikasi sedang dalam pemeliharaan.',uForce:!!x.uForce,...(x.link?{src:{type:'url',url:x.link,fw:'WebView URL',count:0,size:0,main:'',at:0}}:{})})))}catch(e){}}
+const save=()=>{try{localStorage.yafic2=JSON.stringify(D)}catch(e){say('Gagal menyimpan di perangkat ini. Ruang penyimpanan penuh?',1)}};
+const tok=()=>{try{return localStorage.yaficTok||''}catch(e){return''}};
+const P=id=>D.projects.find(p=>p.id===id);
+const touch=p=>{p.rev++;p.dirty=true;p.updated=now();save()};
+const hist=(type,p,title,st,detail,ver)=>{D.history.unshift({id:uid(),type,pid:p.id,name:p.name,title,st,detail:detail||'',ver:ver||p.ver,t:now()});D.history=D.history.slice(0,300);save()};
+const act=p=>!!p.build&&(p.build.st==='queue'||p.build.st==='run');
+const lastOk=p=>p.versions.find(v=>v.st==='Berhasil');
+const stat=p=>act(p)?['Build berjalan','run']:p.mOn?['Maintenance','warn']:!lastOk(p)?['Belum dibuild','']:p.dirty?['Perlu build ulang','warn']:['Siap','ok'];
+
+/* ====== validasi & deteksi sumber ====== */
+const SKIP=/(^|\/)(node_modules|\.git|__MACOSX)\/|(^|\/)\.DS_Store$/;
+const BAD=/\.(exe|dll|bat|cmd|msi|scr|com|apk|aab|vbs|ps1|dex|pif|lnk)$/i;
+const MAXF=5000,MAXB=25*1048576;
+function check(list){
+ const er=[];let size=0;
+ if(!list.length)return{er:['Belum ada file dipilih.'],size};
+ if(list.length>MAXF)er.push(`Terlalu banyak file (${list.length}). Maksimal ${MAXF}.`);
+ for(const e of list){size+=e.size;
+  if(/(^|\/)\.\.(\/|$)/.test(e.path)||/^\//.test(e.path))er.push('Nama file tidak aman: '+e.path);
+  else if(BAD.test(e.path))er.push('Jenis file tidak diizinkan: '+e.path);
+  else if(/\.jar$/i.test(e.path)&&!/gradle-wrapper\.jar$/i.test(e.path))er.push('Jenis file tidak diizinkan: '+e.path)}
+ if(size>MAXB)er.push(`Ukuran total ${mb(size)} melebihi batas ${mb(MAXB)}.`);
+ return{er:er.slice(0,5),size}}
+async function detect(es){
+ const names=es.map(e=>e.path),by=Object.fromEntries(es.map(e=>[e.path,e]));
+ const find=r=>names.filter(n=>r.test(n)).sort((a,b)=>a.length-b.length)[0];
+ const txt=async n=>{try{return await by[n].text()}catch(e){return''}};
+ let deps={},pj=find(/(^|\/)package\.json$/);
+ if(pj)try{const j=JSON.parse(await txt(pj));deps={...j.dependencies,...j.devDependencies}}catch(e){}
+ if(find(/(^|\/)pubspec\.yaml$/))return'Flutter';
+ if(deps.electron)return'Electron';if(deps.next)return'Next.js';if(deps['@angular/core'])return'Angular';if(deps.vue)return'Vue';if(deps.react)return'React';
+ let grad=false;for(const n of names.filter(n=>/build\.gradle(\.kts)?$/.test(n))){const t=await txt(n);if(/com\.android|android\s*\{/.test(t)){grad=true;break}}
+ if(grad){for(const n of names.filter(n=>/\.(kt|java)$/.test(n)).slice(0,300))if(/WebView/.test(await txt(n)))return'WebView';return'Android Native'}
+ if(pj)return'Node.js';
+ if(find(/\.html?$/i))return'HTML/CSS/JS';
+ return'Belum terdeteksi'}
+const FW=['HTML/CSS/JS','React','Vue','Angular','Next.js','Node.js','Flutter','Android Native','WebView','Electron','Belum terdeteksi'];
+const WEB=fw=>!['Flutter','Android Native','WebView'].includes(fw);
+const NOAPK=fw=>['Node.js','Electron','Belum terdeteksi'].includes(fw);
+const mkEntry=f=>({path:f.webkitRelativePath||f.name,size:f.size,text:()=>f.text(),file:f});
+async function zipEntries(file){const z=await JSZip.loadAsync(file);return Object.values(z.files).filter(f=>!f.dir).map(f=>({path:f.name,size:f._data&&f._data.uncompressedSize||0,text:()=>f.async('string')}))}
+/* membangun paket proyek dari pilihan pengguna dan menyimpannya di perangkat */
+async function setSource(p,type,list,url){
+ if(type==='url'){
+  let u;try{u=new URL(url)}catch(e){return say('Alamat tidak valid. Awali dengan https://',1)}
+  if(u.protocol!=='https:')return say('Hanya alamat https:// yang diizinkan.',1);
+  p.src={type:'url',url:u.href,fw:'WebView URL',count:0,size:0,main:'',at:now()};await idb.del(p.id);return true}
+ let es=list.filter(e=>!SKIP.test(e.path)),blob;
+ if(type==='zip'){if(es.length!==1||!/\.zip$/i.test(es[0].path))return say('Pilih satu file .zip.',1);
+  try{es=(await zipEntries(es[0].file)).filter(e=>!SKIP.test(e.path))}catch(e){return say('ZIP rusak atau tidak bisa dibaca.',1)}
+  blob=list[0].file}
+ const c=check(es);if(c.er.length)return say(c.er[0],1);
+ const fw=await detect(es);
+ const html=es.map(e=>e.path).filter(n=>/\.html?$/i.test(n)),hasIdx=html.some(n=>/(^|\/)index\.html?$/i.test(n));
+ let rename=null;
+ if(WEB(fw)&&fw==='HTML/CSS/JS'&&!hasIdx){
+  const root=html.filter(n=>!n.includes('/'));
+  if(root.length===1)rename=root[0];else return say(html.length?'Ada beberapa HTML tanpa index.html. Ganti nama halaman utama menjadi index.html.':'Tidak ada file HTML pada proyek.',1)}
+ if(type!=='zip'){const z=new JSZip();for(const e of es)z.file(e.path===rename?'index.html':e.path,e.file);blob=await z.generateAsync({type:'blob',compression:'DEFLATE'})}
+ if(blob.size>MAXB)return say('Hasil paket melebihi '+mb(MAXB)+'. Kurangi ukuran proyek.',1);
+ await idb.set(p.id,blob);
+ p.src={type,url:'',fw,count:es.length,size:c.size,main:rename?'index.html':(html.find(n=>/(^|\/)index\.html?$/i.test(n))||html[0]||''),at:now()};
+ return true}
+
+/* ====== konfigurasi, patch, GitHub ====== */
+const andOr=p=>({portrait:'portrait',landscape:'landscape',sensorPortrait:'sensorPortrait',sensorLandscape:'sensorLandscape',auto:'fullUser'})[p.orient]||'fullUser';
+const clean=s=>String(s||'').replace(/[$`{}\\"']/g,'').trim();
+const xml=s=>esc(s).replace(/&#39;/g,"\\'");
+const cfgUrl=()=>D.settings.vis==='public'&&D.settings.me?`https://raw.githubusercontent.com/${D.settings.me}/${D.settings.repo}/main/config/`:'';
+const config=p=>{const l=lastOk(p);return{name:p.name,ver:p.ver,mOn:p.mOn,mMsg:p.mMsg,mReason:p.mReason,uVer:p.ver,uUrl:p.uUrl||(l&&l.dlUrl)||'',uForce:p.uForce,cfgUrl:cfgUrl()?cfgUrl()+p.id+'.json':''}};
+/* skrip yang berjalan di dalam aplikasi web hasil build: layar maintenance & update wajib */
+const RT='('+function(){
+ function box(t,m,b){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:28px;text-align:center;background:#0b1020;color:#eef0f8;font:16px/1.6 system-ui,sans-serif';var w=document.createElement('div');w.style.maxWidth='420px';var h=document.createElement('h1');h.style.cssText='font-size:22px;margin:0 0 10px';h.textContent=t;var p=document.createElement('p');p.style.cssText='opacity:.8;margin:0 0 18px;white-space:pre-line';p.textContent=m;w.appendChild(h);w.appendChild(p);if(b&&b.u){var a=document.createElement('a');a.href=b.u;a.textContent=b.t;a.style.cssText='display:inline-block;padding:12px 22px;border-radius:12px;background:#6366f1;color:#fff;text-decoration:none;font-weight:700';w.appendChild(a)}d.appendChild(w);document.body.appendChild(d)}
+ function n(v){return String(v||'0').split(/[^0-9]+/).filter(Boolean).map(Number)}
+ function gt(a,b){a=n(a);b=n(b);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y}return false}
+ fetch('yafic.config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
+  if(!c.cfgUrl)return c;
+  return fetch(c.cfgUrl+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(r){return Object.assign({},c,r,{ver:c.ver})}).catch(function(){return c})
+ }).then(function(c){
+  if(c.mOn)return box('Sedang pemeliharaan',(c.mMsg||'')+(c.mReason?'\n'+c.mReason:''));
+  if(c.uForce&&gt(c.uVer,c.ver))box('Pembaruan wajib','Versi '+c.uVer+' tersedia. Perbarui untuk melanjutkan.',{u:c.uUrl,t:'Unduh pembaruan'});
+ }).catch(function(){});
+}+')();';
+/* konfigurasi dan runtime ditambahkan ke paket; orientasi, nama, versi di-patch pada proyek Android */
+async function prepareZip(p){
+ const blob=await idb.get(p.id);if(!blob)throw Error('Sumber proyek tidak ditemukan di perangkat ini. Unggah ulang di tab Sumber.');
+ const z=await JSZip.loadAsync(blob);
+ for(const n of Object.keys(z.files)){
+  if(z.files[n].dir)continue;
+  if(/(^|\/)src\/main\/AndroidManifest\.xml$/.test(n)){const t=await z.file(n).async('string');z.file(n,t.replace(/<activity\b(?!-)[^>]*?(?=\/?>)/g,a=>a.replace(/\s+android:screenOrientation="[^"]*"/,'')+` android:screenOrientation="${andOr(p)}"`))}
+  else if(/(^|\/)app\/build\.gradle(\.kts)?$/.test(n)){const t=await z.file(n).async('string');z.file(n,t.replace(/(applicationId\s*=?\s*)["'][^"']*["']/,(m,a)=>`${a}"${p.pkg}"`).replace(/(versionName\s*=?\s*)["'][^"']*["']/,(m,a)=>`${a}"${p.ver}"`))}
+  else if(/res\/values\/strings\.xml$/.test(n)){const t=await z.file(n).async('string');z.file(n,t.replace(/(<string name="app_name"[^>]*>)[^<]*/,(m,a)=>a+xml(p.name)))}}
+ z.file('yafic.config.json',JSON.stringify(config(p),null,2));z.file('yafic-runtime.js',RT);
+ return z.generateAsync({type:'base64',compression:'DEFLATE'})}
+const CL='</'+'script>';
+const SH=String.raw`set -e
+ROOT=$PWD
+dir(){ f=$(find "$ROOT/src" -name "$1" -not -path '*/node_modules/*' | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-); test -n "$f" || { echo "$1 tidak ditemukan"; exit 1; }; dirname "$f"; }
+turn(){ sed -i "/screenOrientation/!s/<activity\b/<activity android:screenOrientation=\"$ORIENT\"/" "$1"; }
+imm(){ f=$(find android/app/src/main/java -name MainActivity.java | head -1); test -n "$f" || return 0; cat > "$f" <<EOF
+package $APP_ID;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Window;
+import android.view.WindowManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+public class MainActivity extends BridgeActivity {
+  @Override public void onCreate(Bundle b) { super.onCreate(b); hideBars(); }
+  @Override public void onResume() { super.onResume(); hideBars(); }
+  @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) hideBars(); }
+  private void hideBars() {
+    Window w = getWindow();
+    if (Build.VERSION.SDK_INT >= 28) w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+    WindowCompat.setDecorFitsSystemWindows(w, false);
+    WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+    c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    c.hide(WindowInsetsCompat.Type.systemBars());
+  }
+}
+EOF
+}
+setver(){ sed -i "s/versionName \"[^\"]*\"/versionName \"$APP_VER\"/; s/versionCode [0-9]*/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle; if [ "$ICON" = 1 ]; then r=android/app/src/main/res; rm -rf $r/mipmap-anydpi-v26; for m in $r/mipmap-*; do cp "$ROOT/$SRC/icon.png" $m/ic_launcher.png; cp "$ROOT/$SRC/icon.png" $m/ic_launcher_round.png; done; fi; }
+cap(){ npm init -y >/dev/null; npm i @capacitor/core@7 @capacitor/android@7; npm i -D @capacitor/cli@7; node -e "const e=process.env,c={appId:e.APP_ID,appName:e.APP_NAME,webDir:'www'};if(e.APP_URL)c.server={url:e.APP_URL};require('fs').writeFileSync('capacitor.config.json',JSON.stringify(c))"; npx cap add android; turn android/app/src/main/AndroidManifest.xml; imm; setver; cd android; ./gradlew assembleDebug; }
+if [ "$KIND" = url ]; then
+ mkdir -p app/www && echo '<p>Memuat...</p>' > app/www/index.html && cd app && cap
+else
+ mkdir src && unzip -q "$SRC/source.zip" -d src
+ case "$FW" in
+ Flutter) d=$(dir pubspec.yaml); cd "$d"; test -d android || flutter create --platforms=android .; turn android/app/src/main/AndroidManifest.xml; flutter build apk --debug ;;
+ "Android Native"|WebView) d=$(dir 'settings.gradle*'); cd "$d"; if test -f gradlew; then bash gradlew assembleDebug; else gradle assembleDebug; fi ;;
+ *) if [ "$FW" = "HTML/CSS/JS" ]; then web=$(dir index.html); else d=$(dir package.json); (cd "$d" && npm install && npm run build); i=$(cd "$d" && find dist build out -name index.html 2>/dev/null | head -1); test -n "$i" || { echo "Hasil build web tidak ditemukan"; exit 1; }; web="$d/$(dirname "$i")"; fi
+  mkdir -p app/www && cp -r "$web"/. app/www/ && cp src/yafic.config.json src/yafic-runtime.js app/www/
+  f=app/www/index.html
+  if [ -f "$f" ] && ! grep -q yafic-runtime.js "$f"; then if grep -qi '</body>' "$f"; then sed -i 's#</body>#<script src="yafic-runtime.js">${CL}</body>#I' "$f"; else echo '<script src="yafic-runtime.js">${CL}' >> "$f"; fi; fi
+  cd app && cap ;;
+ esac
+fi`;
+const REL=String.raw`cd "$GITHUB_WORKSPACE"; apk=$(find . -name '*.apk' -path '*outputs*' | head -1); test -n "$apk"; SAFE=$(echo "$APP_NAME" | tr -c 'A-Za-z0-9' '-'); out="$SAFE-$APP_VER.apk"; cp "$apk" "$out"; printf '%s\n' "$CHANGELOG" > notes.txt; gh release create "v$APP_VER-$PID-$GITHUB_RUN_NUMBER" "$out" --title "$APP_NAME $APP_VER" --notes-file notes.txt`;
+function wf(p,ent){
+ const url=p.src.type==='url',env={FW:p.src.fw,APP_NAME:clean(p.name)||'Aplikasi',APP_ID:p.pkg,ORIENT:andOr(p),APP_VER:p.ver,ICON:p.icon?'1':'0',SRC:'src-'+p.id,PID:p.id,KIND:url?'url':'zip',CHANGELOG:clean(ent.notes)||'Build '+p.ver};
+ if(url)env.APP_URL=new URL(p.src.url).href.replace(/\$/g,'%24');
+ return JSON.stringify({name:'Build '+p.id,'run-name':'APK '+p.id+' '+now(),on:{push:{paths:['.github/workflows/apk-'+p.id+'.yml']},workflow_dispatch:{}},jobs:{apk:{'runs-on':'ubuntu-latest',permissions:{contents:'write'},env,steps:[
+  {uses:'actions/checkout@v4'},{uses:'actions/setup-node@v4',with:{'node-version':22}},{uses:'actions/setup-java@v4',with:{distribution:'temurin','java-version':21}},
+  ...(p.src.fw==='Flutter'&&!url?[{uses:'subosito/flutter-action@v2',with:{channel:'stable'}}]:[]),
+  {name:'Build APK',run:SH},{name:'Upload artifact',uses:'actions/upload-artifact@v4',with:{name:'aplikasi-apk',path:'**/*.apk','if-no-files-found':'error'}},
+  {name:'Publish release',run:REL,env:{GH_TOKEN:'${{ github.token }}'}}]}}},null,1)}
+
+const GH='https://api.github.com';
+async function api(path,method='GET',body,raw){
+ const r=await fetch(GH+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:raw?'application/octet-stream':'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+ if(raw)return r;
+ if(r.status===404&&method==='GET')return null;
+ if(!r.ok)throw Error(r.status===401?'Token GitHub salah atau kedaluwarsa.':r.status===403?'GitHub menolak (403). Periksa izin token (repo, workflow) atau batas permintaan.':'GitHub menolak (kode '+r.status+').');
+ return r.json()}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+async function ensureRepo(){
+ const me=(await api('/user')).login;D.settings.me=me;
+ const path=`/repos/${me}/${D.settings.repo}`;let r=await api(path);
+ if(!r)r=await api('/user/repos','POST',{name:D.settings.repo,private:D.settings.vis!=='public',auto_init:true});
+ save();return{me,path,info:r}}
+async function put(repo,file,content,msg){const u=repo.path+'/contents/'+file,z=await api(u);return api(u,'PUT',{message:msg,sha:z&&z.sha,content})}
+async function pushConfig(p){const r=await ensureRepo();return put(r,'config/'+p.id+'.json',b64(JSON.stringify(config(p))),'Config [skip ci]')}
+
+/* ====== build ====== */
+const stages=['Mengirim ke GitHub','Menunggu GitHub','Membangun APK','Menerbitkan hasil'];
+async function startBuild(p,notes){
+ if(act(p))return say('Build untuk proyek ini sedang berjalan.');
+ if(now()<p.cool)return say(`Tunggu ${Math.ceil((p.cool-now())/1000)} detik sebelum build lagi.`);
+ if(!tok()){say('Isi token GitHub di Pengaturan dulu.',1);return go('set')}
+ if(p.src.type==='none')return say('Proyek belum punya sumber. Buka tab Sumber.',1);
+ if(p.src.type!=='url'&&NOAPK(p.src.fw))return say('Jenis proyek ('+p.src.fw+') belum bisa dijadikan APK.',1);
+ const ent={id:uid(),ver:p.ver,date:now(),notes:notes||'',st:'Antre',rev:p.rev};
+ p.versions.unshift(ent);p.build={st:'queue',vid:ent.id,stage:0,detail:'',t0:now()};p.cool=now()+D.settings.cool*1000;save();hist('app',p,'Build dimulai','Berjalan','',p.ver);refresh(p);
+ try{
+  const repo=await ensureRepo(),src='src-'+p.id;
+  if(p.src.type!=='url')await put(repo,src+'/source.zip',await prepareZip(p),'Sumber [skip ci]');
+  if(p.icon)await put(repo,src+'/icon.png',p.icon.split(',')[1],'Ikon [skip ci]');
+  if(D.settings.vis==='public')await put(repo,'config/'+p.id+'.json',b64(JSON.stringify(config(p))),'Config [skip ci]');
+  const{commit}=await put(repo,'.github/workflows/apk-'+p.id+'.yml',b64(wf(p,ent)),'Build '+p.ver);
+  p.build.st='run';p.build.commit=commit.sha;p.build.stage=1;ent.st='Build';save();refresh(p);
+  await poll(p,ent)
+ }catch(x){fail(p,ent,x.message)}}
+function fail(p,ent,why,url){ent.st='Gagal';ent.err=why;if(url)ent.runUrl=url;p.build={st:'fail',vid:ent.id,why,url};save();hist('app',p,'Build gagal','Gagal',why,ent.ver);refresh(p)}
+async function poll(p,ent){
+ const repo=`/repos/${D.settings.me}/${D.settings.repo}`;
+ for(let i=0;i<400;i++){
+  await sleep(i?6000:8000);
+  const rs=await api(`${repo}/actions/workflows/apk-${p.id}.yml/runs?head_sha=${p.build.commit}`);
+  const run=rs&&rs.workflow_runs&&rs.workflow_runs[0];if(!run)continue;
+  ent.runUrl=run.html_url;ent.run=run.run_number;
+  const js=await api(`${repo}/actions/runs/${run.id}/jobs`),job=js&&js.jobs&&js.jobs[0],steps=job?job.steps:[];
+  const cur=steps.find(s=>s.status==='in_progress');
+  p.build.stage=run.status==='completed'?3:(cur&&/Release/i.test(cur.name))?3:2;p.build.detail=cur?cur.name:'';save();refresh(p);
+  if(run.status!=='completed')continue;
+  if(run.conclusion!=='success'){const f=steps.find(s=>s.conclusion==='failure');return fail(p,ent,'Build gagal'+(f?' pada langkah: '+f.name:'')+' ('+run.conclusion+').',run.html_url)}
+  let rel=null;for(let k=0;k<5&&!rel;k++){rel=await api(`${repo}/releases/tags/v${ent.ver}-${p.id}-${run.run_number}`);if(!rel)await sleep(3000)}
+  const a=rel&&rel.assets&&rel.assets[0];
+  if(!a)return fail(p,ent,'Build selesai, tetapi file APK tidak ditemukan di rilis GitHub.',run.html_url);
+  Object.assign(ent,{st:'Berhasil',assetId:a.id,dlUrl:a.browser_download_url,size:a.size,tag:rel.tag_name});
+  if(p.rev===ent.rev)p.dirty=false;
+  p.build=null;save();hist('app',p,'Build berhasil','Berhasil',a.name,ent.ver);
+  if(D.settings.vis==='public')pushConfig(p).catch(()=>{});
+  say('Build selesai. APK siap diunduh.');return refresh(p)}
+ fail(p,ent,'Build belum selesai setelah 40 menit. Periksa langsung di GitHub.',ent.runUrl)}
+async function sha256(blob){const h=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function saveFile(name,blob){
+ if(native){const C=window.Capacitor,b=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+  const{uri}=await C.Plugins.Filesystem.writeFile({path:name,data:b,directory:'CACHE'});await C.Plugins.Share.share({url:uri})}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e4)}}
+const busy={};
+async function dlFile(p){
+ const v=lastOk(p);
+ if(!v)return startBuild(p,'Build pertama');
+ if(act(p)||busy[p.id])return;
+ busy[p.id]=1;refresh(p);
+ try{
+  const r=await api(`/repos/${D.settings.me}/${D.settings.repo}/releases/assets/${v.assetId}`,'GET',null,true);
+  if(!r.ok)throw Error('unduhan ditolak');
+  const blob=await r.blob(),h=await sha256(blob);v.sha=h;
+  await saveFile((clean(p.name)||'aplikasi').replace(/\s+/g,'-')+'-'+v.ver+'.apk',blob);
+  hist('file',p,'File APK diunduh','Berhasil','SHA-256: '+h,v.ver);say('APK diunduh.')
+ }catch(x){hist('file',p,'Unduhan gagal','Gagal',String(x.message||x),v.ver);say('Unduhan langsung gagal. Membuka tautan GitHub...',1);if(v.dlUrl)window.open(v.dlUrl,'_blank')}
+ busy[p.id]=0;refresh(p)}
+
+/* ====== tampilan ====== */
+let R={page:'home',id:'',tab:'Tampilan'},NP={name:'',type:'html',url:'',list:[],er:[]},U={},rot=false;
+const NAV=[['new','Proyek Baru','plus'],['list','List Project','folder'],['hist','Riwayat','clock'],['set','Pengaturan','gear']];
+function go(page,id,tab){R={page,id:id||'',tab:tab||(page==='edit'?R.tab:'Tampilan')};history.pushState(R,'');render();scrollTo(0,0)}
+addEventListener('popstate',e=>{if(e.state){R=e.state;render()}});
+function refresh(p){if(R.page==='edit'&&R.id===p.id||['list','home'].includes(R.page)||(R.page==='hist'))render()}
+const typeName={html:'HTML & file web',folder:'Folder',files:'Banyak file',zip:'ZIP',url:'URL website',none:'Belum ada'};
+function navHtml(){const cur=R.page==='edit'?'list':R.page;return NAV.map(([k,t,i])=>`<button class="nv" data-a="go" data-p="${k}"${k===cur?' aria-current="page"':''}>${ic(i)}<span>${t}</span></button>`).join('')}
+const field=(b,l,v,t='text',x='')=>`<label>${l}<input data-b="${b}" type="${t}" value="${esc(v)}" ${x}></label>`;
+const area=(b,l,v)=>`<label>${l}<textarea data-b="${b}">${esc(v)}</textarea></label>`;
+const check2=(b,l,v)=>`<label class="ck"><input type="checkbox" data-b="${b}"${v?' checked':''}><span>${l}</span></label>`;
+const pill=([t,k])=>`<span class="pill ${k}">${esc(t)}</span>`;
+const ava=p=>`<div class="ava">${p.icon?`<img src="${esc(p.icon)}" alt="">`:esc((p.name||'?')[0].toUpperCase())}</div>`;
+function vHome(){
+ const ps=D.projects,run=ps.filter(act).length,ok=ps.reduce((n,p)=>n+p.versions.filter(v=>v.st==='Berhasil').length,0);
+ const t={new:'Buat dari HTML, folder, file, atau URL.',list:'Kelola, edit, update, dan unduh.',hist:'Jejak aplikasi, link, dan unduhan.',set:'GitHub, build, keamanan, tampilan.'};
+ return`<h1>Dashboard</h1><p>Buat, kelola, perbarui, dan bagikan aplikasi dari satu tempat.</p>
+ <div class="stats"><div class="stat"><b>${ps.length}</b><span>Proyek</span></div><div class="stat"><b>${ok}</b><span>Build berhasil</span></div><div class="stat"><b>${run}</b><span>Sedang build</span></div></div>
+ <div class="grid">${NAV.map(([k,n,i])=>`<button class="tile" data-a="go" data-p="${k}"><span class="ic">${ic(i)}</span><b>${n}</b><span>${t[k]}</span></button>`).join('')}</div>
+ ${ps.length?`<h2 style="margin-top:22px">Terakhir diubah</h2>`+[...ps].sort((a,b)=>b.updated-a.updated).slice(0,3).map(projCard).join(''):''}`}
+function projCard(p){return`<button class="proj" data-a="open" data-id="${p.id}">${ava(p)}<div class="m"><b>${esc(p.name)}</b><small>v${esc(p.ver)} · ${typeName[p.src.type]}</small></div>${pill(stat(p))}</button>`}
+function vList(){return`<h1>List Project</h1><p>Semua proyek tersimpan otomatis di perangkat ini.</p>${D.projects.length?[...D.projects].sort((a,b)=>b.updated-a.updated).map(projCard).join(''):`<div class="empty">${ic('folder')}<p>Belum ada proyek.</p><button class="btn pri" data-a="go" data-p="new">Buat proyek pertama</button></div>`}`}
+function vNew(){
+ const T=[['html','HTML & file web','Satu atau beberapa file','file'],['folder','Folder','Tanpa perlu ZIP','folder'],['files','Banyak file','Berbagai format','file'],['url','URL website','Bungkus situs jadi app','globe'],['zip','ZIP','Opsional','zip']];
+ const acc={html:'.html,.htm,.css,.js,.json,.png,.jpg,.jpeg,.svg,.webp,.gif,.ico,.woff,.woff2',zip:'.zip'}[NP.type]||'';
+ const inp=NP.type==='url'?field('n.url','Alamat website (https://)',NP.url,'url','placeholder="https://contoh.com"'):NP.type==='folder'?`<label>Pilih folder proyek<input data-b="n.pick" type="file" webkitdirectory multiple></label>`:`<label>${NP.type==='zip'?'Pilih file ZIP':'Pilih file'}<input data-b="n.pick" type="file" ${NP.type==='zip'?'':'multiple'} accept="${acc}"></label>`;
+ const sum=NP.list.length?`<div class="note">${NP.list.length} file · ${mb(NP.list.reduce((n,e)=>n+e.size,0))}</div>`:'';
+ return`<h1>Proyek Baru</h1><p>Pilih sumber proyek. Setelah dibuat, proyek otomatis masuk ke List Project.</p>
+ <div class="card">${field('n.name','Nama aplikasi',NP.name,'text','placeholder="Aplikasi Saya"')}
+ <h3>Sumber</h3><div class="opts">${T.map(([k,n,d])=>`<button class="opt" data-a="ntype" data-t="${k}"${NP.type===k?' aria-current="true"':''}>${n}<small>${d}</small></button>`).join('')}</div>
+ ${inp}${sum}${NP.er.map(e=>`<div class="note e">${esc(e)}</div>`).join('')}
+ ${NP.type==='folder'?'<p class="note">Pemilihan folder tidak didukung di semua perangkat Android. Jika tidak bisa, pilih "Banyak file".</p>':''}
+ <button class="btn pri blk" data-a="create">Buat proyek</button></div>
+ <p class="note">File dibatasi jenis dan ukurannya (maks ${mb(MAXB)}, ${MAXF} file). File yang dapat dieksekusi seperti .exe, .apk, dan .bat ditolak.</p>`}
+function vEdit(){
+ const p=P(R.id);if(!p){go('list');return''}
+ const tabs=['Tampilan','Sistem','Sumber','Maintenance','Update','Versi','Distribusi'];
+ const head=`<div class="row" style="margin-bottom:12px"><button class="btn" data-a="go" data-p="list" aria-label="Kembali">${ic('back')}</button>${ava(p)}<div style="flex:1;min-width:0"><h2 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</h2><small style="color:var(--mut)">v${esc(p.ver)}</small></div>${pill(stat(p))}</div>`;
+ if(act(p))return head+vLock(p);
+ let h=`<div class="seg">${tabs.map(t=>`<button data-a="tab" data-t="${t}"${t===R.tab?' aria-current="true"':''}>${t}</button>`).join('')}</div>`;
+ if(p.build&&p.build.st==='fail')h+=`<div class="note e"><b>Build gagal.</b> ${esc(p.build.why)} ${p.build.url?`<a href="${esc(p.build.url)}" target="_blank" rel="noopener">Lihat log</a>`:''}<div class="row" style="margin-top:10px"><button class="btn" data-a="retry">Coba lagi</button><button class="btn" data-a="dismiss">Tutup</button></div></div>`;
+ const B={Tampilan:tTampil,Sistem:tSistem,Sumber:tSumber,Maintenance:tMaint,Update:tUpdate,Versi:tVersi,Distribusi:tDist}[R.tab];
+ return head+h+B(p)}
+function vLock(p){
+ const s=p.build.stage||0;
+ return`<div class="card lock"><div class="ring"></div><h2>${stages[s]}...</h2><p>${p.build.detail?esc(p.build.detail):'Proses berjalan di GitHub. Fitur proyek dikunci sampai selesai.'}</p>
+ <ul class="steps">${stages.map((t,i)=>`<li class="${i<s?'d':i===s?'n':''}">${t}</li>`).join('')}</ul>
+ <p class="note" style="margin:20px 0 0">Aman jika aplikasi ditutup. Status dilanjutkan saat dibuka lagi.</p></div>`}
+function tTampil(p){
+ const O=[['portrait','Portrait','Tegak'],['landscape','Landscape','Mendatar'],['auto','Otomatis','Ikut rotasi']],land=['landscape','sensorLandscape'].includes(p.orient)||(p.orient==='auto'&&rot);
+ return`<div class="card"><h2>Orientasi</h2><div class="opts">${O.map(([k,n,d])=>`<button class="opt" data-a="orient" data-o="${k}"${p.orient===k?' aria-current="true"':''}>${n}<small>${d}</small></button>`).join('')}</div>
+ <label>Pengaturan lain<select data-b="p.orient">${[['portrait','Portrait'],['landscape','Landscape'],['sensorPortrait','Portrait (boleh terbalik)'],['sensorLandscape','Landscape (kiri/kanan)'],['auto','Otomatis']].map(([v,n])=>`<option value="${v}"${p.orient===v?' selected':''}>${n}</option>`).join('')}</select></label>
+ <div class="stage"><div class="phone${land?' land':''}">${p.icon?`<img src="${esc(p.icon)}" alt="">`:''}<b>${esc(p.name)}</b></div></div>
+ <button class="btn blk" data-a="rot">Putar perangkat (simulasi)</button></div>
+ <p class="note">Orientasi diterapkan ke AndroidManifest saat build. Mode layar penuh (immersive) aktif otomatis pada APK berbasis web.</p>`}
+function tSistem(p){
+ return`<div class="card"><h2>Identitas aplikasi</h2>${field('p.name','Nama aplikasi',p.name)}
+ <label>Ikon aplikasi<input data-b="p.icon" type="file" accept="image/*"></label>${p.icon?`<div class="ava" style="margin:-4px 0 14px"><img src="${esc(p.icon)}" alt="Ikon"></div>`:''}
+ ${field('p.pkg','Package ID',p.pkg)}
+ <label>Framework terdeteksi<select data-b="p.fw">${FW.map(f=>`<option${p.src.fw===f?' selected':''}>${f}</option>`).join('')}</select></label>
+ <label>Versi saat ini<input value="${esc(p.ver)}" disabled></label><p class="note">Versi diubah lewat tab Update.</p></div>
+ <div class="card"><h3>Zona berbahaya</h3><p>Menghapus proyek juga menghapus sumbernya dari perangkat ini. Riwayat dan rilis di GitHub tetap ada.</p><button class="btn dng" data-a="del">Hapus proyek</button></div>`}
+function tSumber(p){
+ const s=p.src,T=[['html','HTML & file web'],['folder','Folder'],['files','Banyak file'],['zip','ZIP'],['url','URL website']];
+ const ty=U[p.id+'t']||(s.type==='none'?'html':s.type),list=U[p.id+'l']||[];
+ const inp=ty==='url'?field('s.url','Alamat website (https://)',U[p.id+'u']??s.url,'url'):ty==='folder'?`<label>Folder baru<input data-b="s.pick" type="file" webkitdirectory multiple></label>`:`<label>${ty==='zip'?'File ZIP baru':'File baru'}<input data-b="s.pick" type="file" ${ty==='zip'?'accept=".zip"':'multiple'}></label>`;
+ return`<div class="card"><h2>Sumber saat ini</h2><p>${esc(typeName[s.type])}${s.type==='url'?' · '+esc(s.url):s.type!=='none'?` · ${s.count} file · ${mb(s.size)} · ${esc(s.fw)}`:''}</p>
+ ${s.type!=='none'&&s.at?`<small style="color:var(--mut)">Diperbarui ${fmt(s.at)}</small>`:''}</div>
+ <div class="card"><h2>Ganti sumber</h2><div class="seg">${T.map(([k,n])=>`<button data-a="stype" data-t="${k}"${ty===k?' aria-current="true"':''}>${n}</button>`).join('')}</div>${inp}${list.length?`<div class="note">${list.length} file dipilih</div>`:''}
+ <button class="btn pri blk" data-a="ssave">Simpan sumber</button></div>`}
+function tMaint(p){
+ return`<div class="card"><h2>Mode maintenance</h2>${check2('p.mOn','Aktifkan maintenance',p.mOn)}${field('p.mMsg','Pesan untuk pengguna',p.mMsg)}${area('p.mReason','Alasan maintenance (internal dan ditampilkan)',p.mReason)}
+ <div class="row"><button class="btn" data-a="mprev">Pratinjau layar</button><button class="btn" data-a="mpush"${D.settings.vis==='public'?'':' disabled'}>Terapkan tanpa build</button></div>
+ ${D.settings.vis==='public'?'':'<p class="note w" style="margin-top:12px">"Terapkan tanpa build" membutuhkan repo hasil publik (Pengaturan). Tanpa itu, maintenance berlaku pada build berikutnya.</p>'}</div>
+ <div class="card"><h3>Log maintenance</h3>${p.mLog.length?p.mLog.map(l=>`<div class="note">${fmt(l.t)} · <b>${l.on?'Aktif':'Nonaktif'}</b>${l.why?' · '+esc(l.why):''}</div>`).join(''):'<p>Belum ada catatan.</p>'}</div>
+ <p class="note">Layar maintenance dan update wajib berjalan di dalam aplikasi web (HTML, folder, framework web) hasil build. Untuk URL website, Flutter, dan Android native, fitur ini belum tersedia.</p>`}
+function tUpdate(p){
+ const u=U[p.id]||(U[p.id]={ver:'',notes:''});
+ return`<div class="card"><h2>Buat update</h2><p>Versi sekarang <b>${esc(p.ver)}</b>. Isi versi baru dan catatan, lalu tekan UPDATE untuk menyimpan dan membangun.</p>
+ ${field('u.ver','Nomor versi baru',u.ver,'text','placeholder="1.0.1"')}${area('u.notes','Changelog',u.notes)}${check2('p.uForce','Wajib update (aplikasi lama dikunci sampai diperbarui)',p.uForce)}${field('p.uUrl','Tautan unduhan update (kosong = otomatis dari rilis)',p.uUrl,'url')}
+ <p class="note">Mengganti file proyek atau URL dilakukan di tab Sumber, lalu tekan UPDATE.</p>
+ <button class="btn pri blk" data-a="update">UPDATE</button></div>`}
+function tVersi(p){
+ return`<h2>List Update</h2>${p.versions.length?p.versions.map(v=>`<details><summary><b>v${esc(v.ver)}</b><span class="pill ${v.st==='Berhasil'?'ok':v.st==='Gagal'?'err':'run'}">${esc(v.st)}</span><span class="sp"></span><small style="color:var(--mut)">${fmt(v.date)}</small></summary>
+ <div class="d"><p><b>Catatan:</b> ${esc(v.notes)||'-'}</p>${v.err?`<p><b>Error:</b> ${esc(v.err)}</p>`:''}${v.size?`<p>Ukuran: ${mb(v.size)}</p>`:''}${v.sha?`<p>SHA-256: ${esc(v.sha)}</p>`:''}
+ ${v.runUrl?`<a href="${esc(v.runUrl)}" target="_blank" rel="noopener">Log build GitHub</a>`:''}${v.dlUrl?` · <a href="${esc(v.dlUrl)}" target="_blank" rel="noopener">Tautan APK</a>`:''}</div></details>`).join(''):'<div class="empty"><p>Belum ada versi. Tekan UPDATE atau Unduh untuk build pertama.</p></div>'}
+ <p class="note">Riwayat versi tidak bisa dihapus agar perubahan selalu bisa diperiksa.</p>`}
+function tDist(p){
+ const v=lastOk(p),pv=D.settings.vis==='public',bz=busy[p.id];
+ return`<div class="card"><h2>${ic('link')} Link Download</h2>${v?`<pre>${esc(v.dlUrl)}</pre><div class="row"><button class="btn" data-a="copy">Salin link</button>${navigator.share?'<button class="btn" data-a="share">Bagikan</button>':''}</div>${pv?'':'<p class="note w" style="margin-top:12px">Repo hasil bersifat pribadi, jadi link hanya bisa dibuka oleh pemilik repo. Agar bisa dibagikan, ubah ke publik di Pengaturan (sumber proyek ikut terlihat publik).</p>'}`:'<p>Link tersedia setelah build berhasil.</p>'}</div>
+ <div class="card"><h2>${ic('dl')} File Download</h2>${p.dirty&&v?'<div class="note w">Ada perubahan yang belum dibuild. Tombol ini mengunduh versi terakhir yang berhasil (v'+esc(v.ver)+').</div>':''}
+ <button class="btn pri blk" data-a="dl"${bz?' disabled':''}>${bz?'Mengunduh...':v?'Unduh APK v'+esc(v.ver):'Build dan siapkan APK'}</button>
+ ${v&&p.dirty?'<button class="btn blk" style="margin-top:10px" data-a="rebuild">Build ulang dengan perubahan</button>':''}</div>`}
+function vHist(){
+ const T=[['app','Pembuatan Aplikasi'],['link','Pembuatan Link'],['file','File dan Download']],k=R.tab in {app:1,link:1,file:1}?R.tab:'app';
+ const L=D.history.filter(h=>h.type===k);
+ return`<h1>Riwayat</h1><p>Semua aktivitas tercatat di sini.</p><div class="seg">${T.map(([t,n])=>`<button data-a="htab" data-t="${t}"${t===k?' aria-current="true"':''}>${n}</button>`).join('')}</div>
+ ${L.length?L.map(h=>`<details><summary><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(h.name)}</b><span class="pill ${h.st==='Berhasil'?'ok':h.st==='Gagal'?'err':'run'}">${esc(h.st)}</span></summary><div class="d"><p><b>${esc(h.title)}</b></p><p>${fmt(h.t)} · v${esc(h.ver)}</p>${h.detail?`<p>${esc(h.detail)}</p>`:''}${h.detail&&/SHA-256: ([0-9a-f]{64})/.test(h.detail)?`<a target="_blank" rel="noopener" href="https://www.virustotal.com/gui/file/${h.detail.match(/([0-9a-f]{64})/)[1]}">Periksa hash di VirusTotal</a>`:''}</div></details>`).join(''):'<div class="empty"><p>Belum ada aktivitas.</p></div>'}`}
+function vSet(){
+ const s=D.settings;
+ return`<h1>Pengaturan</h1><p>Berlaku untuk seluruh App Builder, bukan per proyek.</p>
+ <div class="card"><h2>Integrasi GitHub</h2><label>Token GitHub<input data-b="g.tok" type="password" value="${esc(tok())}" autocomplete="off" placeholder="ghp_..."></label>
+ <p><a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=Yafic" target="_blank" rel="noopener">Buat token</a> (izin repo dan workflow). ${s.me?'Akun: <b>'+esc(s.me)+'</b>':''}</p>
+ <div class="row"><button class="btn" data-a="verify">Uji koneksi</button></div></div>
+ <div class="card"><h2>Sistem build</h2>${field('s.repo','Nama repo hasil build',s.repo)}
+ <label>Visibilitas repo hasil<select data-b="s.vis"><option value="private"${s.vis==='private'?' selected':''}>Pribadi (aman, link hanya untuk pemilik)</option><option value="public"${s.vis==='public'?' selected':''}>Publik (link bisa dibagikan, sumber terlihat)</option></select></label>
+ <p class="note w">Visibilitas hanya berlaku saat repo dibuat. Repo yang sudah ada diubah manual di GitHub.</p></div>
+ <div class="card"><h2>Download dan anti-spam</h2>${field('s.cool','Jeda antar build (detik)',s.cool,'number','min="5" max="300"')}<p>Jeda tidak menghalangi unduhan jika file sudah siap. Build ganda untuk proyek yang sama otomatis dicegah.</p></div>
+ <div class="card"><h2>Tampilan</h2><label>Tema<select data-b="s.theme">${[['auto','Ikuti sistem'],['light','Terang'],['dark','Gelap']].map(([v,n])=>`<option value="${v}"${s.theme===v?' selected':''}>${n}</option>`).join('')}</select></label>
+ ${native?'<p>Mode immersive Android aktif otomatis.</p>':check2('s.autoFull','Layar penuh otomatis saat disentuh (browser)',s.autoFull)+'<p class="note">Browser hanya mengizinkan layar penuh setelah sentuhan pengguna dan tetap bisa menampilkan petunjuk keluar. Immersive penuh tersedia di APK.</p>'}</div>
+ <div class="card"><h2>Keamanan</h2><p>Token GitHub disimpan hanya di perangkat ini dan dikirim langsung ke GitHub, tidak ke server lain. Siapa pun yang memakai perangkat ini bisa memakainya, jadi pakai token dengan izin minimal dan cabut jika tidak dipakai.</p>
+ <p>File yang diunggah dibatasi jenis dan ukurannya. Aplikasi ini belum memiliki pemindai malware. Setiap unduhan mencatat hash SHA-256 agar bisa diperiksa di VirusTotal. Jangan anggap file otomatis bebas virus.</p>
+ <button class="btn dng" data-a="wipe">Hapus semua data lokal</button></div>`}
+function render(){
+ $('#side').innerHTML=navHtml();$('#bar').innerHTML=navHtml();
+ $('#fs').hidden=native||!document.fullscreenEnabled;
+ const t=D.settings.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;
+ $('#app').innerHTML={home:vHome,new:vNew,list:vList,edit:vEdit,hist:vHist,set:vSet}[R.page]()}
+
+/* ====== aksi ====== */
+function setP(p,k,v){
+ if(k==='pkg'&&!/^[a-z]\w*(\.[a-z]\w*)+$/i.test(v)){say('Package ID tidak valid. Contoh: com.nama.aplikasi',1);return false}
+ if(k==='name'&&!v){say('Nama tidak boleh kosong.',1);return false}
+ if(k==='uUrl'&&v&&!/^https:\/\//i.test(v)){say('Tautan harus diawali https://',1);return false}
+ if(k==='mOn'){p.mLog.unshift({t:now(),on:v,why:p.mReason});hist('app',p,v?'Maintenance diaktifkan':'Maintenance dinonaktifkan','Berhasil',p.mReason)}
+ p[k]=v;touch(p);return true}
+document.addEventListener('change',async e=>{
+ const t=e.target,b=t.dataset&&t.dataset.b;if(!b)return;
+ const[sc,k]=b.split('.'),v=t.type==='checkbox'?t.checked:t.type==='file'?null:t.value.trim();
+ try{
+ if(sc==='n'){if(k==='name')NP.name=v;else if(k==='url')NP.url=v;else{NP.list=[...t.files].map(mkEntry).filter(x=>!SKIP.test(x.path));NP.er=check(NP.list).er;render()}return}
+ if(sc==='g'){localStorage.yaficTok=v;say('Token disimpan di perangkat ini.');return}
+ if(sc==='s'&&R.page==='set'){if(k==='cool')D.settings.cool=Math.min(300,Math.max(5,+v||20));else D.settings[k]=v;save();if(k==='theme'||k==='autoFull')render();return}
+ const p=P(R.id);if(!p)return;
+ if(sc==='u'){U[p.id][k]=v;return}
+ if(sc==='s'){if(k==='url')U[p.id+'u']=v;else{U[p.id+'l']=[...t.files].map(mkEntry);render()}return}
+ if(sc==='p'){
+  if(k==='icon'){const bm=await createImageBitmap(t.files[0]),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(bm,0,0,256,256);p.icon=c.toDataURL('image/png');touch(p);return render()}
+  if(k==='fw'){p.src.fw=v;touch(p);return}
+  if(k==='orient'){p.orient=v;touch(p);return render()}
+  if(setP(p,k,v)){if(k==='name'||k==='mOn')render()}else render()}
+ }catch(x){say('Gagal memproses: '+(x.message||'file tidak bisa dibaca'),1)}});
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;
+ const a=el.dataset.a,p=P(R.id);
+ try{switch(a){
+ case'go':return go(el.dataset.p);
+ case'open':return go('edit',el.dataset.id,'Tampilan');
+ case'tab':R.tab=el.dataset.t;history.replaceState(R,'');return render();
+ case'htab':R.tab=el.dataset.t;return render();
+ case'ntype':NP.type=el.dataset.t;NP.list=[];NP.er=[];return render();
+ case'create':{
+  if(!NP.name.trim())return say('Isi nama aplikasi.',1);
+  if(NP.type!=='url'&&NP.er.length)return say(NP.er[0],1);
+  const q=newP({name:NP.name.trim()});el.disabled=true;
+  if(!await setSource(q,NP.type,NP.list,NP.url)){el.disabled=false;return}
+  D.projects.push(q);save();hist('app',q,'Proyek dibuat','Berhasil',typeName[q.src.type]);NP={name:'',type:'html',url:'',list:[],er:[]};say('Proyek dibuat dan disimpan.');return go('edit',q.id,'Tampilan')}
+ case'orient':p.orient=el.dataset.o;touch(p);return render();
+ case'rot':if(p.orient==='auto'){rot=!rot;render()}else say('Rotasi terkunci pada mode ini.');return;
+ case'stype':U[p.id+'t']=el.dataset.t;U[p.id+'l']=[];return render();
+ case'ssave':{const ty=U[p.id+'t']||(p.src.type==='none'?'html':p.src.type);
+  const ok=await setSource(p,ty,U[p.id+'l']||[],U[p.id+'u']??p.src.url);if(ok){touch(p);U[p.id+'l']=[];say('Sumber disimpan.');render()}return}
+ case'mprev':{const m=document.createElement('div');m.className='modal';m.innerHTML='<div style="max-width:420px"><h1></h1><p style="opacity:.8;white-space:pre-line"></p><button class="btn pri">Tutup pratinjau</button></div>';m.querySelector('h1').textContent='Sedang pemeliharaan';m.querySelector('p').textContent=p.mMsg+(p.mReason?'\n'+p.mReason:'');m.querySelector('button').onclick=()=>m.remove();document.body.appendChild(m);return}
+ case'mpush':try{await pushConfig(p);say('Konfigurasi dikirim. Aplikasi memakainya saat dibuka berikutnya.')}catch(x){say(x.message,1)}return;
+ case'update':{const u=U[p.id]||{ver:'',notes:''};
+  if(!/^\d+(\.\d+){0,3}$/.test(u.ver))return say('Nomor versi tidak valid. Contoh: 1.0.1',1);
+  if(cmp(u.ver,p.ver)<=0)return say('Versi baru harus lebih tinggi dari '+p.ver+'.',1);
+  if(!u.notes.trim())return say('Tulis changelog dulu.',1);
+  if(act(p))return say('Build sedang berjalan.');
+  p.ver=u.ver;touch(p);U[p.id]={ver:'',notes:''};R.tab='Versi';return startBuild(p,u.notes.trim())}
+ case'rebuild':case'retry':if(a==='retry')p.build=null;return startBuild(p,p.versions[0]&&p.versions[0].st!=='Berhasil'?p.versions[0].notes:'Build ulang');
+ case'dismiss':p.build=null;save();return render();
+ case'dl':return dlFile(p);
+ case'copy':{const v=lastOk(p);await navigator.clipboard.writeText(v.dlUrl);hist('link',p,'Link disalin','Berhasil',v.dlUrl,v.ver);return say('Link disalin.')}
+ case'share':{const v=lastOk(p);await navigator.share({title:p.name,url:v.dlUrl});hist('link',p,'Link dibagikan','Berhasil',v.dlUrl,v.ver);return}
+ case'del':if(confirm('Hapus proyek "'+p.name+'" dari perangkat ini?')){await idb.del(p.id);D.projects=D.projects.filter(x=>x!==p);save();say('Proyek dihapus.');go('list')}return;
+ case'verify':{if(!tok())return say('Isi token dulu.',1);el.disabled=true;try{const r=await ensureRepo();say('Terhubung sebagai '+r.me+'. Repo '+(r.info&&r.info.private?'pribadi':'publik')+' siap.');render()}catch(x){say(x.message,1)}el.disabled=false;return}
+ case'wipe':if(confirm('Hapus semua proyek, riwayat, dan pengaturan di perangkat ini?')){for(const q of D.projects)await idb.del(q.id);localStorage.removeItem('yafic2');localStorage.removeItem('yaficTok');location.reload()}return;
+ case'full':return document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>say('Browser tidak mengizinkan layar penuh.',1));
+ }}catch(x){say('Gagal: '+(x.message||x),1)}});
+document.addEventListener('pointerdown',()=>{if(D.settings.autoFull&&!native&&!document.fullscreenElement&&document.fullscreenEnabled)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},{once:true});
+
+/* ====== mulai ====== */
+history.replaceState(R,'');render();
+for(const p of D.projects){
+ if(!act(p))continue;
+ const ent=p.versions.find(v=>v.id===p.build.vid);
+ if(ent&&p.build.commit&&tok())poll(p,ent).catch(x=>fail(p,ent,x.message));
+ else if(ent)fail(p,ent,'Proses terputus sebelum terkirim ke GitHub. Coba lagi.')}
+})();
+</script>
+</body>
+</html>
